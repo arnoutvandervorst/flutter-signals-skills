@@ -85,6 +85,30 @@ def state_without_dispose(text: str, ctx: Context) -> list[int]:
     return [first]
 
 
+WRAP_OPEN = re.compile(r"(?<![\w.])Wrap\s*\(")
+CHIP_CALL = re.compile(r"\b\w*Chip\s*\(")
+
+
+def chip_wrap(text: str, ctx: Context) -> list[int]:
+    """A Wrap whose own arguments hold a chip: chip rows take the common chip-wrap widget, so
+    every screen has the same gaps between chips and between lines."""
+    code = "\n".join(dart_code(line) for line in text.splitlines())
+    hits: list[int] = []
+    for match in WRAP_OPEN.finditer(code):
+        depth, end = 0, None
+        for index in range(match.end() - 1, len(code)):
+            if code[index] == "(":
+                depth += 1
+            elif code[index] == ")":
+                depth -= 1
+                if depth == 0:
+                    end = index
+                    break
+        if end is not None and CHIP_CALL.search(code, match.end(), end):
+            hits.append(code.count("\n", 0, match.start()) + 1)
+    return hits
+
+
 BUILD_METHOD = re.compile(r"\bWidget\s+build\s*\(\s*BuildContext\b")
 
 
@@ -136,6 +160,15 @@ RULES: tuple[Rule, ...] = (
         "owner to extend it; none fits? Ask before adding one",
         ("lib/presentation/**/*.dart",),
         SDK_UI_IMPORT,
+        exclude=("lib/presentation/common/**",),
+    ),
+    Rule(
+        "presentation-chip-wrap",
+        "a row of chips goes through the common chip-wrap widget (e.g. CustomChipWrap), not a Wrap "
+        "with its own spacing, so every screen keeps the same gaps between chips and between lines. "
+        "No such widget yet? Ask the owner to add one to lib/presentation/common",
+        ("lib/presentation/**/*.dart",),
+        file_check=chip_wrap,
         exclude=("lib/presentation/common/**",),
     ),
     Rule(

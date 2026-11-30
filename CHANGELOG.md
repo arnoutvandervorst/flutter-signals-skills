@@ -5,6 +5,13 @@ Notable changes per release, newest first. Format follows
 [Semantic Versioning](https://semver.org/) (`.claude-plugin/plugin.json`). Each version has a
 GitHub release with the same notes.
 
+## [2.1.0] - 2026-11-30
+
+### Added
+- `presentation-chip-wrap`: a `Wrap` in feature code whose arguments hold a chip is refused;
+  chip rows go through the app's common chip-wrap widget, so every screen keeps the same gaps
+  between chips and between lines (they drifted between 0, 4 and 8 px).
+
 ## [2.0.0] - 2026-11-30
 
 ### Changed

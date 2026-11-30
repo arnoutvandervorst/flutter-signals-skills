@@ -83,6 +83,7 @@ iOS is SPM only, and a project that still has an `ios/Podfile` is flagged.
 | `sdk-ui-in-feature` | a `material_ui` / `cupertino_ui` / `flutter/material` import in presentation outside `common/` |
 | `one-widget-per-file` | a second `Widget build(BuildContext` in a presentation file |
 | `presentation-text-style` | `TextStyle(`, `textTheme`, `AppText.`, `fontSize:` / `fontWeight:` in presentation outside `common/` |
+| `presentation-chip-wrap` | a `Wrap(` in presentation outside `common/` whose arguments hold a `…Chip(` (use the common chip-wrap widget) |
 | `presentation-spacing-literal` | a bare number in `EdgeInsets.*(`, `SizedBox(height:/width: n)` or `spacing: n` outside `common/` |
 | `presentation-top-level-helper` | a top-level function in presentation that returns something other than a `Future` / `void` |
 | `firestore-in-presentation` | `FirebaseFirestore.instance` in presentation |

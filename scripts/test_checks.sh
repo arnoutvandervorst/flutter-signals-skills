@@ -28,9 +28,10 @@ expect one-widget-per-file         lib/presentation/two_widgets.dart:16
 expect presentation-top-level-helper lib/presentation/two_widgets.dart:3
 expect presentation-spacing-literal lib/presentation/styled_widget.dart:8
 expect presentation-text-style lib/presentation/styled_widget.dart:9
+expect presentation-chip-wrap lib/presentation/chip_row.dart:7
 expect deprecated-signals-api     lib/signals/old_watch.dart:4
 count=$(grep -c ": \[" <<<"$OUT" || true)
-if [ "$count" -ne 20 ]; then echo "EXPECTED 20 findings, got $count:"; echo "$OUT"; fail=1; fi
+if [ "$count" -ne 21 ]; then echo "EXPECTED 21 findings, got $count:"; echo "$OUT"; fail=1; fi
 
 # Hook: offending file -> block JSON; clean file -> nothing; non-Flutter path -> nothing.
 hook() { printf '{"tool_input":{"file_path":"%s"}}' "$1" | $CHECK --hook; }
