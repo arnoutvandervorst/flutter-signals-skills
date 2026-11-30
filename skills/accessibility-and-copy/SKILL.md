@@ -1,9 +1,11 @@
 ---
 name: accessibility-and-copy
-description: User-facing copy and accessibility in a slang Flutter app — every visible string, tooltip and semantics label from slang (both locales, ${name} placeholders), no inline strings, localized EnumItem titles, semantics labels on icon-only controls, 48x48 tap targets, never clamping the text scaler, colour never the only signal, reduce motion respected, auth e-mails and backend push copy in the user's language, pseudonymous analytics. Adapted from zakariaf/Flutter-Skills accessibility-as-code. Use when adding or changing visible text, buttons, icons, tooltips, error messages, snackbars, or reviewing a screen for accessibility.
+description: Use when adding or changing visible text, buttons, icons, tooltips, error messages, snackbars, semantics labels, push or e-mail copy in a slang app, or when reviewing a screen for accessibility (tap targets, text scale, colour, reduce motion).
 ---
 
 # Accessibility and copy
+
+Adapted from zakariaf/Flutter-Skills `accessibility-as-code` for the signals stack.
 
 ## Non-negotiable rules
 

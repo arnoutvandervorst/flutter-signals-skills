@@ -378,7 +378,8 @@ class GitDep:
     dirty: bool = False
 
 
-VERSION_TAG = re.compile(r"^v?\d+(\.\d+)*([-+][0-9A-Za-z.]+)?$")
+# Releases only: a prerelease (v1.0.0-rc.1) would sort above its own release.
+VERSION_TAG = re.compile(r"^v?\d+(\.\d+)*$")
 
 
 def git_deps(project: Path) -> list[GitDep]:
@@ -529,12 +530,19 @@ def main() -> int:
             print(f"skip {project}: no pubspec.yaml", file=sys.stderr)
             continue
         print(f"… {project.name}", file=sys.stderr)
-        dirty = lock_dirty(project)
-        roots = [check_pub(project, args)]
-        if args.npm:
-            roots += [check_npm(project, d, args) for d in npm_roots(project)]
+        dirty, roots, deps = [], [], []
+        try:
+            dirty = lock_dirty(project)
+            roots.append(check_pub(project, args))
+            if args.npm:
+                for d in npm_roots(project):
+                    roots.append(check_npm(project, d, args))
+            deps = git_deps(project)
+        except (subprocess.TimeoutExpired, OSError) as e:
+            #* A hanging test or a missing tool ends this project, not the report of the others.
+            roots.append(Root("run", ".", error=f"stopped: {e}"))
+            failed = True
         fit = stable_fit(project, sdk) if sdk and is_flutter(project) else ""
-        deps = git_deps(project)
         mark_own_holders(roots, deps)
         failed |= any(not ok for r in roots for _, ok in r.verify)
         results[project.name] = {"path": str(project), "dirtyLockfiles": dirty, "flutterSdk": sdk, "stableFit": fit,

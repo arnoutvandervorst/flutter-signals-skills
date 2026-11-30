@@ -1,6 +1,6 @@
 ---
 name: codegen-slang-mappable
-description: Code generation in a slang + dart_mappable Flutter app — which command after which edit (dart run slang after i18n JSON, dart run build_runner build --delete-conflicting-outputs after a @MappableClass), dart run not flutter pub run, the slang builder disabled so the slang CLI owns translations*.g.dart, ${name} placeholders (never {name}), never git checkout generated translations mid-edit, super.<field> in every subclass, committed generated files with a CI diff gate. Use after editing lib/i18n/**/*.i18n.json, a @MappableClass model, build.yaml, or when build_runner throws InvalidOutputException / a translation getter has no arguments.
+description: Use after editing lib/i18n/**/*.i18n.json, a @MappableClass model or build.yaml, when unsure which codegen command to run (dart run slang, build_runner), or when build_runner throws InvalidOutputException or a translation getter takes no arguments.
 ---
 
 # Codegen: slang + dart_mappable

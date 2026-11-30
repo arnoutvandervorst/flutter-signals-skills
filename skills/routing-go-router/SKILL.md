@@ -1,6 +1,6 @@
 ---
 name: routing-go-router
-description: Routing in a go_router + signals Flutter app — one router built in lib/signals/common/router.dart that rebuilds on auth/maintenance changes, route names and paths only via RouteData constants from lib/routes/route_data.dart (never raw path strings), redirect logic as a pure tested function, parked deep links through a pending-location signal, UI branching on the app's auth gate variants instead of raw Firebase auth, pushes opened only for the current viewer, StatefulShellRoute tab rules. Use when adding a route or screen, navigating (context.go / push / goNamed), writing a redirect or guard, handling a deep link or push-notification tap, or touching auth-dependent navigation.
+description: Use when adding a route or screen, navigating (context.go / push / goNamed), writing a redirect or guard, handling a deep link or push-notification tap, changing a StatefulShellRoute tab shell, or touching auth-dependent navigation in a go_router app.
 ---
 
 # Routing (go_router)

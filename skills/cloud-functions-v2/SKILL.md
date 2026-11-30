@@ -1,6 +1,6 @@
 ---
 name: cloud-functions-v2
-description: Backend conventions for Firebase Cloud Functions v2 in TypeScript alongside a Flutter app — v2 handlers only, index.ts as the single export surface, an internal.ts barrel for shared classes, procOn* handler functions, TS models mirroring the Dart models (toData/fromData/fromDoc/static firestoreService), idempotent handlers (ProcessedEvent claim or deterministic ids), retry with a stale-event guard, scheduled-job retry by cadence, deterministic retried handlers (no Math.random), deadlines and reuse for external calls, backend copy in functions/i18n, one time zone for day boundaries, batched deploys, pure decision functions tested with vitest, structured activity logging without identifiers. Use when writing or changing a Firestore trigger, HTTPS endpoint, scheduled job, Cloud Task handler, external API call, backend push/e-mail copy, or backend model, or when deploying functions.
+description: Use when writing or changing a Firebase Cloud Functions v2 handler in TypeScript, such as a Firestore trigger, HTTPS endpoint, scheduled job or Cloud Task, an external API call, backend push or e-mail copy, a backend model, retries and idempotency, or when deploying functions.
 ---
 
 # Cloud Functions v2

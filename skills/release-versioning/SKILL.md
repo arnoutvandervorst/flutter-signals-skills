@@ -1,6 +1,6 @@
 ---
 name: release-versioning
-description: Release discipline for a Flutter app shipped to Google Play and the App Store — version <year>.<month>.<sequence>+<build> in pubspec.yaml as the single source of truth, betas bump only the build number (a new version name triggers a fresh Apple beta review), a build number is never reused, a CHANGELOG entry plus per-locale store notes before any lane runs, production promotes the tested artifact and never rebuilds, Android staged rollout and iOS phased manual release, never run the Android and iOS lanes concurrently, backend deploys land before the build that needs them. Use when bumping a version, writing release notes, preparing a beta or production release, or answering "can we ship".
+description: Use when bumping a version or build number, writing a CHANGELOG entry or store release notes, preparing a beta or production release for Google Play or the App Store, ordering a backend deploy against a build, or answering "can we ship".
 ---
 
 # Release versioning

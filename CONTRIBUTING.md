@@ -3,8 +3,10 @@
 ## Adding a skill
 
 1. `skills/<kebab-name>/SKILL.md` with frontmatter `name` (= directory) and a
-   `description` that says what it governs **and when to use it** ("Use when …") — the
-   description is what makes the agent load it.
+   `description` that starts with "Use when …" and names only the triggers: the edits,
+   files, APIs and symptoms that should open it. Keep it under 300 characters, with no
+   summary of the rules (those are the body). The description is what makes the agent load
+   the skill, and a long list of skills gets its descriptions cut from the end.
 2. Body: non-negotiable rules, each with its *why*; anti-patterns; a definition of done;
    the reference implementation path in the reference app.
 3. Only general rules belong here. App-specific domain rules live in the app's own
@@ -25,8 +27,8 @@
 
 ## Before committing
 
-`scripts/test_checks.sh` and `claude plugin validate --strict` on the manifest, the
-marketplace and `skills/`.
+`scripts/test_checks.sh` (GitHub Actions runs it on every push) and
+`claude plugin validate --strict` on the manifest, the marketplace and `skills/`.
 
 ## Releasing
 

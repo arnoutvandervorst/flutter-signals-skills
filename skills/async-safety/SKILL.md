@@ -1,6 +1,6 @@
 ---
 name: async-safety
-description: No-silent-failure async in a signals + flutter_hooks Flutter app — the arrow-callback Future-drop hole no lint catches (onTap: () => state.save(x)), void-returning handler methods on state classes, a mounted/context.mounted guard after every await before touching BuildContext, capturing Navigator/ScaffoldMessenger before the gap, unawaited() only with catchError, bounded awaits for Firestore writes that may never ack offline, no empty or bare catch, rethrow over throw e, disposing timers/subscriptions/stream signals, a visible busy state on every action that waits on the backend, ActionPhase + PendingActions for an action that runs once per key or waits for a trigger's answer. Use when writing async/await, wiring onTap/onPressed/onChanged callbacks, touching context after an await, adding a Timer/Future.delayed/stream listener, or writing try/catch.
+description: Use when writing async/await, wiring onTap / onPressed / onChanged callbacks, touching BuildContext after an await, adding a Timer, Future.delayed, unawaited or stream listener, writing try/catch, or adding a button that waits on the backend (busy state, ActionPhase, PendingActions).
 ---
 
 # Async safety: no failure may be silent

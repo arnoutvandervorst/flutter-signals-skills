@@ -1,6 +1,6 @@
 ---
 name: firestore-model-layer
-description: The model and data layer of a signals + Firebase Flutter app — persisted models extend BaseModel, use dart_mappable, expose a static FirestoreService<T>, and change via copyWith + update()/delete(); FirestoreService is the only typed Firestore layer (ids, paths, timestamps, backendOwnedKeys stripping, private-key split, ackOrQueued); collection and field names come from firestore_paths / field_names; logical deletes; primary constructors; super.<field> in subclasses; UPPER_SNAKE enum wire values; UI enums with EnumItem; Source.server for backend-created docs, targeted updates for partial fields, orderBy fields present on create, PageState liveness. Use when adding or changing a model, a Firestore read/write/query, an enum, a field name, a backend-owned field, or a delete.
+description: Use when adding or changing a model (BaseModel, dart_mappable), a Firestore read, write, query or delete through FirestoreService, an enum or its wire value, a field or collection name, a backend-owned field, or a paginated list (PageState).
 ---
 
 # Firestore model layer

@@ -5,6 +5,34 @@ Notable changes per release, newest first. Format follows
 [Semantic Versioning](https://semver.org/) (`.claude-plugin/plugin.json`). Each version has a
 GitHub release with the same notes.
 
+## [2.0.0] - 2026-11-30
+
+### Changed
+- **Breaking:** `signals-in-services` refuses an import of any `signals*` package in
+  `lib/services/` (`signals_kit` and `signals_core` passed before).
+- **Breaking:** a `.claude/flutter-signals.json` that is not valid JSON stops the check with
+  exit 2 (the hook blocks with the reason). It used to count as empty, which dropped every
+  baseline and let `--write-baseline` write the file again without its old content.
+- Skill descriptions are short "Use when …" triggers (3,452 characters together, was 9,869),
+  so they survive a long skill list.
+- `testing-strategy` rule 13: while working, run only the tests that cover the change; the
+  full suite runs once, in CI or at the end.
+- "Reuse before building" names the shared packages first (`signals_kit`, `ui_kit`,
+  `auth_engine`, `auth_screens`, `invite_kit`, `step_kit`); references follow.
+- `--repo` no longer walks `build/` and `node_modules/` (38 s to 3 s on an app). Platform
+  and site folders are skipped only at the top level, so `lib/**/web/` is checked.
+- `deps_update.py`: a timeout or a missing tool ends that project with an error line, not
+  the whole run; the newest tag of an own package is a release tag, never a prerelease.
+
+### Added
+- An unknown rule name in the config gets a warning; in `--write-baseline` it is an error.
+- A fixture for `flutter-localizations-import`, a self-check for `deps_update.py`, and a
+  GitHub Actions workflow that runs `scripts/test_checks.sh`.
+
+### Removed
+- **Breaking:** the `nuc-ci-runner` runbook (one owner's own hardware, not app-neutral).
+- Remaining app-specific wording in `update-deps` and the reference lines.
+
 ## [1.12.0] - 2026-11-26
 
 ### Added

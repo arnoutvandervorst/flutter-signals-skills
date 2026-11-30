@@ -14,14 +14,15 @@ solver cannot do: find out who has to move, and whether the native build agrees.
 ```bash
 S="${CLAUDE_PLUGIN_ROOT}/scripts/deps_update.py"
 python3 "$S" [PROJECT …]                        # report only (default: the current dir)
-python3 "$S" --all ~/Projects                   # every project with a pubspec.yaml
+python3 "$S" --all <projects-dir>               # every project with a pubspec.yaml
 python3 "$S" --apply --verify [PROJECT …]       # in-range updates + analyze/test/lint/build
 python3 "$S" --apply --majors --native PROJECT  # try majors + iOS SPM + Android build
 ```
 
 ## Steps
 
-1. **Scope.** Arguments are project paths; `all` means `--all ~/Projects`. Without
+1. **Scope.** Arguments are project paths; `all` means `--all` on the folder that
+   holds the projects (the parent of the current project). Without
    arguments: the current project.
 2. **Report first.** Run without `--apply`. If it flags lockfiles that were already dirty,
    say so: the update would mix with someone's uncommitted work.
@@ -35,12 +36,12 @@ python3 "$S" --apply --majors --native PROJECT  # try majors + iOS SPM + Android
    (`FLUTTER_VERSION` in a runner Dockerfile, `flutter-version` in a workflow, `.fvmrc`,
    `.tool-versions`) and compare it with the installed SDK. Report a difference even when
    nothing else is updated: tests can pass locally and fail in CI on the older SDK alone
-   (one app, 2026-11: the Mac on 3.51, the runner on 3.49, CI red for days on one test).
+   (seen: the machine on 3.51, the runner on 3.49, CI red for days on one test).
    When the user upgrades the SDK, the pin moves in the same change and the runner is
-   rebuilt (for example `ops/ci_runner/Dockerfile`, then `make nuc-runner`; see the project's
-   OPERATIONS.md). Rebuilding a runner is shared infrastructure: ask first.
-2b. **Own packages first.** Shared code lives in the owner's git packages (`auth_engine`,
-   `signals_kit`, `invite_kit`, … in `~/Projects/<name>`; git dependencies pinned by tag). Their
+   rebuilt (see the project's OPERATIONS.md). Rebuilding a runner is shared infrastructure:
+   ask first.
+2b. **Own packages first.** Shared code lives in git packages (`auth_engine`, `signals_kit`,
+   `ui_kit`, `invite_kit`, …, checked out next to the app; git dependencies pinned by tag). Their
    `pubspec.yaml` constraints hold the apps' nested packages (Firebase, `mobile_scanner`,
    `dlibphonenumber`, …): an app cannot move such a package past its package's constraint.
    The report lists each app's own packages (pinned `ref`, newest tag, untagged local commits)
@@ -86,7 +87,7 @@ python3 "$S" --apply --majors --native PROJECT  # try majors + iOS SPM + Android
    `npm ls -g firebase-tools --depth=0` with `npm view firebase-tools version`, and when it is
    behind run `npm install -g --allow-scripts=protobufjs,re2 firebase-tools@latest`, then
    `firebase --version` to confirm. Without `--allow-scripts` npm skips those two install
-   scripts and `re2` (native regex module) is not built (owner allowed both, 2026-11-05).
+   scripts and `re2` (native regex module) is not built.
    A new major changes CLI behaviour the deploy scripts rely on: read its release notes
    (https://github.com/firebase/firebase-tools/releases) and name the breaking changes in the
    report. A project that pins `firebase-tools` in a `package.json` (e.g. a rules-test root)

@@ -1,6 +1,6 @@
 ---
 name: signals-state-lifecycle
-description: How state is owned in a signals_flutter + flutter_hooks app — a state class per feature under lib/signals/ that creates every Signal, Computed, StreamSignal and effect, exposes computeds and page slots, and disposes all of it; FutureSignals only through guardedFutureSignal; no signal write after dispose; the widget creates it with useMemoized, disposes it with useEffect, reads it with useComputed + SignalBuilder. Covers read-vs-workflow state splits, globals, StreamRecoveryController, LoadPhase exposure, and the fromStream test seam. Use when writing or reviewing a state class, a StreamSignal / Firestore stream, a computed, an effect, a HookWidget that owns state, a dispose() method, or when a screen leaks listeners or shows stale data.
+description: Use when writing or reviewing a state class under lib/signals/, a StreamSignal or Firestore stream, a computed, an effect, a futureSignal, a dispose() method or a HookWidget that owns state, or when a screen leaks listeners, shows stale data or throws SignalsWriteAfterDisposeError.
 ---
 
 # Signals state lifecycle
@@ -134,6 +134,6 @@ class GroupTile extends HookWidget {
 Reference implementations: `lib/signals/group/group_auth_state.dart`,
 `lib/signals/user/user_auth_state.dart`, `lib/presentation/user_auth/user_auth_tile.dart`,
 `lib/presentation/user_auth/**` (page slots), `test/signals/load_phase_states_test.dart`,
-`lib/signals/common/guarded_future_signal.dart` (+ `test/contract/guarded_future_signal_contract_test.dart`,
-both apps), `lib/signals/snap/snap_state_cache.dart` (release by instance),
-`lib/signals/common/device_metadata_sync.dart`, `app_badge_sync.dart`.
+`guardedFutureSignal` and `StreamRecoveryController` in `signals_kit` (+ the app's
+`test/contract/guarded_future_signal_contract_test.dart`), the app's ref-counted state cache
+(release by instance), `lib/signals/common/device_metadata_sync.dart`, `app_badge_sync.dart`.

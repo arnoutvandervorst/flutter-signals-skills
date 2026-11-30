@@ -8,10 +8,13 @@ edit, plus the same checks for CI) for Flutter + Firebase apps on:
 `dart_mappable` · Firebase (Auth, Firestore, Storage, Messaging, Functions v2 in TypeScript)
 
 Shared building blocks for this stack live in their own packages:
-[auth_engine](https://github.com/arnoutvandervorst/auth_engine) (auth state machine),
 [signals_kit](https://github.com/arnoutvandervorst/signals_kit) (state building blocks),
+[ui_kit](https://github.com/arnoutvandervorst/ui_kit) (shared widgets, gutter, spacing),
+[auth_engine](https://github.com/arnoutvandervorst/auth_engine) (auth state machine),
+[auth_screens](https://github.com/arnoutvandervorst/auth_screens) (sign-in screens),
 [invite_kit](https://github.com/arnoutvandervorst/invite_kit) (invites, contacts, QR) and
-[step_kit](https://github.com/arnoutvandervorst/step_kit) (wizard state machine). Inspired by
+[step_kit](https://github.com/arnoutvandervorst/step_kit) (wizard state machine). The skills
+name the package to reuse before anything is built in the app. Inspired by
 [zakariaf/Flutter-Skills](https://github.com/zakariaf/Flutter-Skills) (Riverpod stack);
 the stack-agnostic ideas (async safety, UI states, accessibility, release discipline) are
 adapted here — their skills are not installed, because their Riverpod / freezed / gen_l10n
@@ -31,10 +34,10 @@ rules contradict this stack.
 | `widget-composition-and-layout` | `material_ui`, no default margins, `GutterScope`, `Custom*` widgets |
 | `routing-go-router` | Route constants, pure redirects, parked deep links, push for the current viewer only, tab shells |
 | `async-safety` | The arrow-callback Future hole, mounted guards, no silent catch, busy state on every backend action, `ActionPhase` / `PendingActions` |
-| `testing-strategy` | Lowest layer, seams, contract tests, rules both ways, emulator gate |
+| `testing-strategy` | Lowest layer, seams, contract tests, rules both ways, emulator gate; run only the tests that cover the change, the full suite once |
 | `release-versioning` | `year.month.seq+build`, beta = build bump only, promote never rebuild |
 | `accessibility-and-copy` | Copy in slang, semantics, tap targets, text scale |
-| `run-codegen`, `run-integration-gate`, `release-beta`, `update-deps`, `store-media`, `nuc-ci-runner` | Manual runbooks (`/…` only) |
+| `run-codegen`, `run-integration-gate`, `release-beta`, `update-deps`, `store-media` | Manual runbooks (`/…` only) |
 
 ## Package updates
 
@@ -84,7 +87,7 @@ iOS is SPM only, and a project that still has an `ios/Podfile` is flagged.
 | `presentation-top-level-helper` | a top-level function in presentation that returns something other than a `Future` / `void` |
 | `firestore-in-presentation` | `FirebaseFirestore.instance` in presentation |
 | `signal-in-presentation` | `signal(` / `computed(` / `effect(` in presentation |
-| `signals-in-services` | signals imports in `lib/services/` |
+| `signals-in-services` | an import of any `signals*` package (`signals_kit` included) or of the app `signals/` folder in `lib/services/` |
 | `state-without-dispose` | a `lib/signals/` file creating reactive objects with no `dispose(` |
 | `deprecated-signals-api` | `Watch(` / `Watch.builder(`, `.watch(context)`, `SignalsMixin` (deprecated in signals_flutter 7; use `SignalBuilder` / `SignalWidget`) |
 | `plain-future-signal` | `futureSignal(` in `lib/` outside `guarded_future_signal.dart` |
@@ -102,7 +105,10 @@ Per-repo opt-outs and known offenders: `<repo>/.claude/flutter-signals.json`
 
 Run: `python3 scripts/flutter_signals_check.py --repo <app>` (exit 1 on a violation) or
 `--file <path>`. Adopting a new rule in an existing app:
-`--write-baseline <rule>[,<rule>] <app>` baselines today's offenders, so the hook blocks only new code. Self-test: `scripts/test_checks.sh`.
+`--write-baseline <rule>[,<rule>] <app>` baselines today's offenders, so the hook blocks only new code;
+`--strict <path>…` checks files without the baseline (is this file converted?). A config that
+is not valid JSON stops every mode with exit 2 and is left untouched; an unknown rule name in
+it gets a warning. Self-test: `scripts/test_checks.sh` (also run by GitHub Actions on every push).
 
 ## Install in an app
 
@@ -113,7 +119,7 @@ claude plugin install flutter-signals@flutter-signals --scope project
 ```
 
 This writes `extraKnownMarketplaces` + `enabledPlugins` into the app's committed
-`.claude/settings.json`, so everyone with access to this (private) repo gets the plugin.
+`.claude/settings.json`, so everyone who works in the app gets the plugin.
 Pull updates with `claude plugin marketplace update flutter-signals`. While developing the
 plugin itself, `claude --plugin-dir ~/Projects/flutter-signals-skills` loads the working
 tree directly.

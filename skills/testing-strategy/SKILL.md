@@ -1,6 +1,6 @@
 ---
 name: testing-strategy
-description: Test strategy for a signals + Firebase Flutter app — pick the lowest layer that can catch the bug, extract a pure function instead of adding a mock, fromStream/preview seams for state classes, Firebase platform fakes for code touching Firebase singletons, contract tests for anything mirrored between Dart, TypeScript and rules (enums, constants, field names, indexes, backend-owned keys), rules tests both ways, vitest for backend pure functions, emulator integration suites as the local release gate polling with eventually() (never sleep), index tests per query shape (the emulator ignores composite indexes), layout smoke tests, journeys over a seeded demo world, a capped integration run, and never editing a test just to make it pass. Use when writing or fixing tests, adding a contract test, a rules spec or an integration test, or deciding how to test a change.
+description: Use when writing or fixing tests, deciding how to test a change or which tests to run after it, adding a contract test, rules spec, index test, widget gallery or integration test, or when tempted to edit a failing test to make it pass.
 ---
 
 # Testing strategy
@@ -40,9 +40,17 @@ description: Test strategy for a signals + Firebase Flutter app — pick the low
 12. **Journeys walk whole user paths over the seeded demo world**, keep going after a failed
     check, report every failure at the end, and verify what was persisted — they find the
     rules and flow bugs unit tests can't.
+13. **Run the tests that cover the change, not the whole suite.** After a block of work:
+    `flutter analyze` on the touched folder and the test files for the touched code (the
+    feature's tests, plus the contract test when a mirrored value changed, plus the rules
+    spec when a rule changed). The full suite, all rules tests and the integration gate run
+    once: in CI, or at the end before a release. WHY: a full run after every block spends
+    minutes on code the change cannot reach and buries the one result that matters.
 
 ## Definition of done
 
+- [ ] During the work only the tests that cover the change ran; the full suite ran once (CI
+      or the end), not after every step.
 - [ ] New logic has a test at the lowest layer that exercises it.
 - [ ] Mirrored values have (or extend) a contract test.
 - [ ] Release changes: `make integration` (or the app's gate) green on iOS and Android.

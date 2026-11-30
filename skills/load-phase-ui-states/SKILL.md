@@ -1,6 +1,6 @@
 ---
 name: load-phase-ui-states
-description: Rendering the non-happy paths in a signals Flutter app — every document-backed state exposes a LoadPhase (loading / error / missing / ready) and pages render it with LoadPhaseBuilder, tiles with LoadPhaseSkeleton; neutral null fallbacks; empty vs filtered-empty; the feedback ladder (inline → snackbar → banner → dialog); Undo over confirm; permission-denied as "missing". Use when building a page or tile that loads data, showing a spinner/skeleton/error/empty state, adding a snackbar or dialog, handling a failed or refused read, or when a screen shows "Unknown"/"Expired"/"empty" or nothing at all while it is really still loading (visible waiting), an offline banner, or the boot screen.
+description: Use when building a page or tile that loads data, showing a spinner, skeleton, error, empty or missing state (LoadPhase), adding a snackbar, dialog, Undo, offline banner or boot screen, handling a failed or refused read, or when a screen shows "Unknown", "empty" or nothing while it is still loading.
 ---
 
 # Load phases and UI states

@@ -1,6 +1,6 @@
 ---
 name: widget-composition-and-layout
-description: UI composition rules for a signals + flutter_hooks app — layers (feature widget → Custom* common widget → Material/Cupertino; only common imports material_ui), reuse first (extend a near-fit Custom* widget or ask before adding one), one widget per file, rendering helpers as extension methods, HookWidget that only renders, material_ui / cupertino_ui imports instead of flutter/material.dart (useTabControllerUi, no compatibility bridge) in apps that migrated, reusable Custom* widgets with no default outer margin (the parent owns vertical rhythm), the page gutter applied exactly once through PageBody / GutterScope, vertical rhythm through CustomSpacedColumn, extracted widget classes instead of _buildX() methods, model-driven tile blueprint, every new shared widget in the gallery test. Use when building or refactoring a screen, tile or shared widget, touching padding/margins/gutters, importing Material/Cupertino, or adding to lib/presentation/common.
+description: Use when building or refactoring a screen, tile, form or shared Custom* widget, touching padding, margins, gutters, spacing or text styles, importing Material or Cupertino (material_ui / cupertino_ui), adding to lib/presentation/common, or designing a screen with several choices (wizard).
 ---
 
 # Widget composition and layout
@@ -36,7 +36,7 @@ Before you build any UI, in this order:
    handful of fixed sizes); pick the nearest role, never a size of its own, and don't add a role
    or a "large" variant of a widget to make one card stand out. Cards of the same kind (a quest,
    a challenge, a task tile) share sizes; emphasis comes from colour, weight or placement. A
-   growing set of sizes makes the app read like a tabloid (owner).
+   growing set of sizes makes the app read like a tabloid.
    Spacing is a token from the app's scale (e.g. `AppSize.space16`), never a bare number. A button
    is the common button with a variant, a size and at most a palette accent — never a colour,
    shape, padding or text style of its own; a screen with its own palette sets it once in a scope. A role,
@@ -105,7 +105,7 @@ touch it, then drop it from the baseline.
 - [ ] A screen with several choices that scrolls is a wizard (rule 10), or the change says why not.
 - [ ] `flutter analyze` clean.
 
-Reference: `lib/presentation/common/gutter_scope.dart`, `page_body.dart`,
-`lib/presentation/user_auth/user_auth_tile.dart`, `lib/presentation/coin/coin_tile.dart`,
-`lib/presentation/common/hooks/use_tab_controller.dart`, `lib/presentation/common/custom_spaced_column.dart`,
+Reference: `GutterScope`, `PageBody` and `CustomSpacedColumn` in `ui_kit`,
+`lib/presentation/user_auth/user_auth_tile.dart` (tile blueprint),
+`lib/presentation/common/hooks/use_tab_controller.dart`,
 `test/widget/common_gallery_test.dart`, `test/widget/vertical_spacing_test.dart`.

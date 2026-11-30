@@ -1,6 +1,6 @@
 ---
 name: firebase-security-and-cost
-description: Security and cost rules for a Flutter + Firebase app — firestore.rules is the security boundary (never only the UI), every visibility tier and backend-owned field gets a rules test both ways, private user data lives on an owner-only private doc, other users are looked up only through backend endpoints, analytics carry pseudonymous ids only; and Firebase cost + contention are design inputs (reads/writes per event at 10k users, ~1 write/s per doc, job-computed aggregates over per-event increments, per-event cost stated in the commit); rules tests on the app's real write payload; the compiled ruleset size limit. Use when writing or changing firestore.rules or storage.rules, adding a field that others can read, adding a query/listener/trigger write, designing a counter or aggregate, exposing user data, or adding analytics events.
+description: Use when writing or changing firestore.rules or storage.rules, adding a field others can read, exposing user data, adding a query, listener or trigger write, designing a counter or aggregate, adding analytics events, or when a rules test or the ruleset size limit fails.
 ---
 
 # Firebase security and cost

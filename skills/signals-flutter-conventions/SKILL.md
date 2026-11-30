@@ -1,6 +1,6 @@
 ---
 name: signals-flutter-conventions
-description: The front door for a Flutter + Firebase app built on signals_flutter + flutter_hooks + go_router + slang + dart_mappable. States the house rules every change obeys (one concern per lib/ layer, state classes own and dispose every signal, widgets only render, Firestore only through FirestoreService, rules are the security boundary, cost is a design input) and routes each task to the focused skill. Use at the start of any Flutter/Dart/Cloud Functions work in such an app, before designing a feature, when unsure which layer code belongs in, or when onboarding to the conventions.
+description: Use when starting any Flutter, Dart or Cloud Functions work in an app on signals_flutter + flutter_hooks + go_router + slang + dart_mappable + Firebase, before designing a feature, or when unsure which lib/ layer code belongs in. States the house rules and names the focused skill for each task.
 ---
 
 # Signals Flutter conventions — index
@@ -44,7 +44,8 @@ The app's own `CLAUDE.md` wins on conflict; these skills are the shared baseline
 9. **Routes by constant, redirects as pure tested functions.** *(routing-go-router)*
 10. **Async is never silent.** *(async-safety)*
 11. **Test at the lowest layer that can catch the bug; contract-test anything mirrored.**
-    *(testing-strategy)*
+    While working, run only the tests that cover the change; the full suite runs once, in CI
+    or at the end. *(testing-strategy)*
 12. **Betas bump the build number only; production promotes, never rebuilds.**
     *(release-versioning)*
 13. **Strict analyzer** (`strict-casts`, `strict-inference`, `strict-raw-types`); prefer
@@ -53,7 +54,7 @@ The app's own `CLAUDE.md` wins on conflict; these skills are the shared baseline
     (`flutter config --enable-swift-package-manager`). No Podfile, no `pod install`, no pod
     as a workaround. A plugin without SPM support is a blocker to report, not a reason to
     bring pods back. Native pins live in the plugin's `Package.swift` and the app's
-    `Package.resolved`. *(update-deps)*
+    `Package.resolved`. *(update-deps, manual)*
 15. **Docs change with the code.** A change that alters behaviour described in the app's
     docs (architecture, operations, testing, user guide) updates them in the same commit.
 
@@ -74,29 +75,36 @@ The app's own `CLAUDE.md` wins on conflict; these skills are the shared baseline
 | Versioning, changelog, store release | `release-versioning` |
 | Copy, semantics, a11y | `accessibility-and-copy` |
 | Regenerating code / running the release gate / shipping a beta / updating packages (manual) | `run-codegen`, `run-integration-gate`, `release-beta`, `update-deps` |
-| Store screenshots, demo videos, media site / the CI runner on the NUC (manual) | `store-media`, `nuc-ci-runner` |
+| Store screenshots, demo videos, media site (manual) | `store-media` |
 
 ## Reuse before building
 
-Before writing a new primitive, check the app for these:
+Before writing a new primitive, check the shared packages first, then the app:
 
 | Need | Reuse |
 |---|---|
-| Paginated list / grid | `PageState<T>` — `lib/signals/common/page_state.dart` |
-| Load states | `LoadPhase` + `LoadPhaseBuilder` / `LoadPhaseSkeleton` |
-| An action that runs once per key or waits for a trigger | `ActionPhase` + `PendingActions<K>` + `ActionPhaseBuilder` — `lib/signals/common/action_phase.dart` |
-| A button that waits on the backend | `CustomBusyLabel` — `lib/presentation/common/custom_busy_label.dart` |
-| A one-shot async load | `guardedFutureSignal` — `lib/signals/common/guarded_future_signal.dart` |
+| Paginated list / grid | `PageState<T>` — `signals_kit` |
+| Load states | `LoadPhase` (`signals_kit`) + the app's `LoadPhaseBuilder` / `LoadPhaseSkeleton` |
+| An action that runs once per key or waits for a trigger | `ActionPhase` + `PendingActions<K>` (`signals_kit`) + the app's `ActionPhaseBuilder` |
+| A one-shot async load | `guardedFutureSignal` — `signals_kit` |
+| Long-lived stream with recovery | `StreamRecoveryController` — `signals_kit` |
+| A button that waits on the backend | `CustomBusyLabel` — `ui_kit` |
+| Page gutter | `PageBody` / `GutterScope` — `ui_kit` |
+| Vertical rhythm | `CustomSpacedColumn` (`ui_kit`) / `spacedListChildren` |
+| UI enum with title / icon / colour | `enum X with EnumItem` (`ui_kit`) in `lib/model/enum.dart` |
+| Auth state machine, sign-in and account flows | `auth_engine` (`AuthEngine`, `AuthFlowsCore`) |
+| Sign-in, sign-up and verification screens | `auth_screens` |
+| Invites, contacts, QR | `invite_kit` |
+| Multi-step flow (the default for any screen with several choices that scrolls) | `CustomStep` + `step_kit` `WizardState` |
 | Offline banner | `NetworkHealthState` — `lib/signals/common/network_health.dart` |
 | Boot screen | `BootShell` — `lib/presentation/common/boot_shell.dart` |
 | Feature flags | `lib/signals/common/feature_flags.dart` |
 | Tab switch | `TabShellScope.open` — `lib/presentation/common/tab_shell_scope.dart` |
-| Long-lived stream with recovery | `StreamRecoveryController` — `lib/signals/common/stream_recovery.dart` |
 | Image create / edit | `SingleImageUploadState` / `MultiImageUploadState` — `lib/signals/common/image_upload.dart` |
-| Multi-step flow (the default for any screen with several choices that scrolls) | `CustomStep` + `step_kit` `WizardState` |
-| UI enum with title / icon / colour | `enum X with EnumItem` in `lib/model/enum.dart` |
-| Page gutter | `PageBody` / `GutterScope` |
-| Vertical rhythm | `CustomSpacedColumn` / `spacedListChildren` |
+
+A building block from a package is changed in that package (tag it, then raise `ref` in the
+app), never in the app. A file such as `lib/signals/common/load_phase.dart` that only
+re-exports the package stays a re-export.
 
 If the data already lives in a feature or auth signal, derive it with `useComputed` +
 `SignalBuilder` — never stack a second query layer on top.

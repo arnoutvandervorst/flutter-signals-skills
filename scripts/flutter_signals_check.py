@@ -4,6 +4,7 @@
 Modes:
   flutter_signals_check.py --repo DIR      check every in-scope file of a repo (CI / local)
   flutter_signals_check.py --file PATH     check one file (finds the repo via pubspec.yaml)
+  flutter_signals_check.py --strict PATH…  check files ignoring the baseline (is it converted?)
   flutter_signals_check.py --write-baseline RULE[,RULE] DIR
                                            baseline every current offender of new rules, so
                                            they block only new code (adopting a rule)
@@ -25,6 +26,7 @@ from __future__ import annotations
 
 import fnmatch
 import json
+import os
 import re
 import sys
 from dataclasses import dataclass
@@ -32,8 +34,14 @@ from pathlib import Path
 from typing import Callable
 
 GENERATED = ("*.g.dart", "*.mapper.dart", "*.freezed.dart", "*.gr.dart")
-SKIP_DIRS = {".dart_tool", "build", "node_modules", ".git", "graphify-out", "ios", "android",
-             "macos", "windows", "linux", "web", "site", ".docs-build", "coverage"}
+# Not source: skipped anywhere / only as a top-level folder (lib/presentation/web/ is source).
+SKIP_ANYWHERE = {".dart_tool", "build", "node_modules", ".git"}
+SKIP_AT_ROOT = {"graphify-out", "ios", "android", "macos", "windows", "linux", "web", "site",
+                ".docs-build", "coverage"}
+
+
+class ConfigError(Exception):
+    pass
 
 
 @dataclass(frozen=True)
@@ -61,7 +69,7 @@ def dart_code(line: str) -> str:
 
 def signals_in_services(text: str, ctx: Context) -> list[int]:
     needle = re.compile(
-        rf"^\s*import\s+['\"]package:(signals(_flutter|_hooks)?|{re.escape(ctx.package)}/signals)/"
+        rf"^\s*import\s+['\"]package:(signals\w*|{re.escape(ctx.package)}/signals)/"
     )
     return [i for i, line in enumerate(text.splitlines(), 1) if needle.search(dart_code(line))]
 
@@ -251,10 +259,19 @@ def load_config(repo: Path) -> dict:
     config = repo / ".claude" / "flutter-signals.json"
     if not config.is_file():
         return {}
+    #* A config that does not parse must stop the run: read as {} it drops every baseline, and
+    #* --write-baseline would then write the file again without what was in it.
     try:
-        return json.loads(config.read_text())
-    except (OSError, ValueError):
-        return {}
+        data = json.loads(config.read_text())
+    except (OSError, ValueError) as e:
+        raise ConfigError(f"{config} is not valid JSON ({e}); fix it, no check runs without it")
+    if not isinstance(data, dict):
+        raise ConfigError(f"{config} must hold a JSON object")
+    named = {*data.get("disabled", []), *(r for rules in data.get("baseline", {}).values() for r in rules)}
+    unknown = sorted(named - {r.id for r in RULES})
+    if unknown:
+        print(f"flutter-signals: {config} names unknown rule(s): {', '.join(unknown)}", file=sys.stderr)
+    return data
 
 
 def package_name(repo: Path) -> str:
@@ -304,13 +321,12 @@ def check_file(repo: Path, file: Path, config: dict, ctx: Context) -> list[str]:
 
 
 def iter_files(repo: Path):
-    for path in repo.rglob("*"):
-        if not path.is_file():
-            continue
-        rel_parts = path.relative_to(repo).parts
-        if any(part in SKIP_DIRS for part in rel_parts[:-1]):
-            continue
-        yield path
+    for root, dirs, files in os.walk(repo):
+        at_root = Path(root) == repo
+        #* Prune in place: walking build/ and node_modules/ first cost 38 s per app.
+        dirs[:] = [d for d in dirs if d not in SKIP_ANYWHERE and not (at_root and d in SKIP_AT_ROOT)]
+        for name in files:
+            yield Path(root) / name
 
 
 def run_repo(repo: Path) -> int:
@@ -352,6 +368,9 @@ def run_hook() -> int:
 def write_baseline(repo: Path, rule_ids: list[str]) -> int:
     """Baselines every current offender of [rule_ids], so a new rule blocks only new code."""
     path = repo / ".claude" / "flutter-signals.json"
+    unknown = sorted(set(rule_ids) - {r.id for r in RULES})
+    if unknown:
+        raise ConfigError(f"unknown rule(s): {', '.join(unknown)}")
     config = load_config(repo)
     baseline: dict[str, list[str]] = config.setdefault("baseline", {})
     probe = {**config, "baseline": {}, "disabled": [r.id for r in RULES if r.id not in rule_ids]}
@@ -400,4 +419,9 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except ConfigError as e:
+        #* Exit 2 with the reason on stderr: in the hook that reaches the agent as a block.
+        print(f"flutter-signals: {e}", file=sys.stderr)
+        sys.exit(2)
