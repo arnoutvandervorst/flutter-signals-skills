@@ -5,6 +5,12 @@ Notable changes per release, newest first. Format follows
 [Semantic Versioning](https://semver.org/) (`.claude-plugin/plugin.json`). Each version has a
 GitHub release with the same notes.
 
+## [2.2.2] - 2026-12-01
+
+### Security
+- `widget-composition-and-layout`: the was/wordt mockserve serves a folder of symlinks to what the
+  boards load, never the repo root (credentials, readable through DNS rebinding).
+
 ## [2.2.1] - 2026-12-01
 
 ### Fixed

@@ -62,9 +62,12 @@ mockups, not with Flutter code. The owner chooses from a picture; code comes aft
    not a compressed JPG copy: small text turns blocky. More than one option: one Wordt column
    each, the advised one marked. Draw the proposal in the app's own look (its fonts, colours,
    radii, components), with the real copy, at the real size.
-2. **Serve it with a mockserve**: a static server from the repo root in its own terminal
-   (`python3 -m http.server <port> --bind 127.0.0.1`), so screenshots and proposals load by their
-   repo paths and the owner opens one URL. Stop it when the topic is decided.
+2. **Serve it with a mockserve**: a static server in its own terminal
+   (`python3 -m http.server <port> --bind 127.0.0.1`) on a folder that holds only symlinks to
+   what the boards load (the mockups, the screenshots), so they keep their repo paths and the
+   owner opens one URL. Never the repo root: it holds credentials (`.env`, signing keys, service
+   accounts), and a local server is readable through DNS rebinding. Stop it when the topic is
+   decided.
 3. **Check the screenshot is current** before judging it: its capture date is in git
    (`git log -1 -- <file>`), not in its mtime. A stale one is recaptured first; a proposal
    against an old screen fixes what may already be fixed.
