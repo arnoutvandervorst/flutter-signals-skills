@@ -5,6 +5,13 @@ Notable changes per release, newest first. Format follows
 [Semantic Versioning](https://semver.org/) (`.claude-plugin/plugin.json`). Each version has a
 GitHub release with the same notes.
 
+## [2.2.1] - 2026-12-01
+
+### Fixed
+- `widget-composition-and-layout`: a was/wordt board shows screenshot and proposal at the size of
+  the capture's device (one CSS pixel per point, e.g. 440×956 for a 1320×2868 capture) instead of a
+  fixed 390×844, and uses the capture's lossless PNG rather than a JPG copy.
+
 ## [2.2.0] - 2026-12-01
 
 ### Added

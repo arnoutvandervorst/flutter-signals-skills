@@ -55,8 +55,11 @@ mockups, not with Flutter code. The owner chooses from a picture; code comes aft
 1. **One board page per topic** in the app's mockup folder (e.g. `design/mockups/<topic>/`).
    Per screen: a heading, one paragraph that says what changes and why, then side by side
    **Was** — the current screenshot from the journey/integration run as an `<img>`, labelled
-   with its capture date — and **Wordt** — the proposal as a live HTML screen at device size
-   (390×844) in an `<iframe>`, one file per screen. More than one option: one Wordt column
+   with its capture date — and **Wordt** — the proposal as a live HTML screen in an `<iframe>`,
+   one file per screen. Both at the size of the device the screenshots come from, one CSS pixel
+   per point (a 1320×2868 capture is a 440×956 phone): a capture squeezed into a smaller frame
+   looks soft and smaller than the proposal next to it. Show the lossless PNG from the capture,
+   not a compressed JPG copy: small text turns blocky. More than one option: one Wordt column
    each, the advised one marked. Draw the proposal in the app's own look (its fonts, colours,
    radii, components), with the real copy, at the real size.
 2. **Serve it with a mockserve**: a static server from the repo root in its own terminal
