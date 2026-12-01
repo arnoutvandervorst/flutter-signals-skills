@@ -5,6 +5,16 @@ Notable changes per release, newest first. Format follows
 [Semantic Versioning](https://semver.org/) (`.claude-plugin/plugin.json`). Each version has a
 GitHub release with the same notes.
 
+## [2.2.0] - 2026-12-01
+
+### Added
+- `widget-composition-and-layout`: UI changes start as a was/wordt proposal. A board per topic
+  puts the current screenshot (Was, with its capture date) next to a live HTML proposal at
+  device size (Wordt), served by a local mockserve from the repo root; the owner picks per
+  screen before any Flutter code. The build uses the existing common widgets (a missing or
+  changed one is proposed first); afterwards the recaptured screenshot is compared with the
+  chosen proposal and the diff gets a terse one-line-per-finding review, reuse included.
+
 ## [2.1.0] - 2026-11-30
 
 ### Added

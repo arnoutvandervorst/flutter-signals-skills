@@ -31,7 +31,7 @@ rules contradict this stack.
 | `firebase-security-and-cost` | Rules as the boundary, rules tests on the real payload, ruleset size, private data, cost and contention checklist |
 | `cloud-functions-v2` | v2 handlers, barrels, idempotency, retry by cadence, deterministic retries, backend i18n, batched deploys, pure decisions + vitest, activity logs |
 | `codegen-slang-mappable` | The two codegen commands and their pitfalls |
-| `widget-composition-and-layout` | `material_ui`, no default margins, `GutterScope`, `Custom*` widgets |
+| `widget-composition-and-layout` | `material_ui`, no default margins, `GutterScope`, `Custom*` widgets, was/wordt mockups before UI changes |
 | `routing-go-router` | Route constants, pure redirects, parked deep links, push for the current viewer only, tab shells |
 | `async-safety` | The arrow-callback Future hole, mounted guards, no silent catch, busy state on every backend action, `ActionPhase` / `PendingActions` |
 | `testing-strategy` | Lowest layer, seams, contract tests, rules both ways, emulator gate; run only the tests that cover the change, the full suite once |

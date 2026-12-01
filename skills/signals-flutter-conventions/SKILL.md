@@ -68,7 +68,7 @@ The app's own `CLAUDE.md` wins on conflict; these skills are the shared baseline
 | Rules, visibility tiers, private data, counters, cost | `firebase-security-and-cost` |
 | Writing a trigger, endpoint or scheduled job | `cloud-functions-v2` |
 | Editing i18n JSON or a `@MappableClass` | `codegen-slang-mappable` |
-| Building or refactoring UI, layout, gutter, shared widgets | `widget-composition-and-layout` |
+| Building, polishing or refactoring UI, layout, gutter, shared widgets | `widget-composition-and-layout` |
 | Routes, redirects, deep links | `routing-go-router` |
 | `async`/`await`, callbacks, timers, try/catch | `async-safety` |
 | Writing tests, contract tests, emulator suites | `testing-strategy` |

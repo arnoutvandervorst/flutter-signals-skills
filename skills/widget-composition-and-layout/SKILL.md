@@ -1,6 +1,6 @@
 ---
 name: widget-composition-and-layout
-description: Use when building or refactoring a screen, tile, form or shared Custom* widget, touching padding, margins, gutters, spacing or text styles, importing Material or Cupertino (material_ui / cupertino_ui), adding to lib/presentation/common, or designing a screen with several choices (wizard).
+description: Use when building, polishing or redesigning a screen, tile, form or shared Custom* widget (UI changes start as was/wordt mockups), touching padding, margins, gutters, spacing or text styles, importing material_ui / cupertino_ui, adding to lib/presentation/common, or designing a wizard.
 ---
 
 # Widget composition and layout
@@ -46,6 +46,37 @@ Before you build any UI, in this order:
 
 Existing code that predates these rules sits in the repo's baseline; convert a file when you
 touch it, then drop it from the baseline.
+
+## UI changes start as a was/wordt proposal
+
+A visible change to an existing screen (polish, redesign, a review finding) starts with
+mockups, not with Flutter code. The owner chooses from a picture; code comes after the choice.
+
+1. **One board page per topic** in the app's mockup folder (e.g. `design/mockups/<topic>/`).
+   Per screen: a heading, one paragraph that says what changes and why, then side by side
+   **Was** — the current screenshot from the journey/integration run as an `<img>`, labelled
+   with its capture date — and **Wordt** — the proposal as a live HTML screen at device size
+   (390×844) in an `<iframe>`, one file per screen. More than one option: one Wordt column
+   each, the advised one marked. Draw the proposal in the app's own look (its fonts, colours,
+   radii, components), with the real copy, at the real size.
+2. **Serve it with a mockserve**: a static server from the repo root in its own terminal
+   (`python3 -m http.server <port> --bind 127.0.0.1`), so screenshots and proposals load by their
+   repo paths and the owner opens one URL. Stop it when the topic is decided.
+3. **Check the screenshot is current** before judging it: its capture date is in git
+   (`git log -1 -- <file>`), not in its mtime. A stale one is recaptured first; a proposal
+   against an old screen fixes what may already be fixed.
+4. **The owner picks per screen.** Build only what was picked, from the existing `Custom*`
+   widgets (see *Layers and reuse*): a proposal that needs a widget common does not have, or a
+   change to one, goes to the owner as a proposal first. Record a rejected proposal's reason
+   where the next reviewer will see it.
+5. **After the Flutter change, check it twice before calling it done.** Recapture the screenshot
+   (it is the next Was) and put it next to the chosen Wordt: name every visible difference and
+   fix it or say why it stays. Then review the diff tersely, one line per finding
+   (`path:line: severity: problem. fix.`), with reuse as a finding of its own: styling copied
+   into a feature widget, a near-duplicate of a common widget, a bare Material widget.
+
+Why: a proposal next to the real screen settles taste in one look, and Flutter code written
+before that choice gets rewritten.
 
 ## Non-negotiable rules
 
