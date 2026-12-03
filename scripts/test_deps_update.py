@@ -42,4 +42,16 @@ with tempfile.TemporaryDirectory() as tmp:
     d.mark_own_holders(roots, deps)
     assert "held by own package own_kit" in roots[0].blocked[0].reason[-1]
 
+
+# Android toolchain lines, Groovy and Kotlin DSL; only stable versions count as latest.
+groovy = """    id "com.android.application" version '9.5.3' apply false\n    id "org.jetbrains.kotlin.android" version "2.4.21" apply false\n"""
+kts = """    id("com.android.application") version "9.4.1" apply false\n    id("org.jetbrains.kotlin.android") version "2.4.21" apply false\n"""
+assert d.AGP_LINE.search(groovy).group(2) == "9.5.3" and d.AGP_LINE.search(kts).group(2) == "9.4.1"
+assert d.KOTLIN_LINE.search(kts).group(1) == "2.4.21"
+assert d.AGP_LINE.sub(lambda m: m.group(1) + "9.6.0" + m.group(3), kts).startswith('    id("com.android.application") version "9.6.0"')
+url = "distributionUrl=https\\://services.gradle.org/distributions/gradle-9.6.0-all.zip"
+assert d.GRADLE_URL.search(url).group(2) == "9.6.0"
+assert d.MIN_GRADLE.search("Minimum supported Gradle version is 9.7.1. Current version is 9.6.0.").group(1) == "9.7.1"
+assert [v for v in ("9.5.3", "9.6.0-alpha07", "10.0.0-rc01", "9.6.0") if d.STABLE.match(v)] == ["9.5.3", "9.6.0"]
+
 print("deps_update self-check: OK")

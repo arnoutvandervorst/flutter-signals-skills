@@ -8,6 +8,8 @@ Usage:
   deps_update.py --apply --majors         also bump pubspec constraints (`--major-versions`)
   deps_update.py --apply --verify         then analyze + test (pub) and lint/build/test (npm)
   deps_update.py --native                 iOS SPM resolve + Android debug build (catches native pins)
+  deps_update.py --apply --agp            raise the Android Gradle Plugin to its latest stable release,
+                                          then an Android debug + release build (R8)
   deps_update.py --json                   machine-readable report
 
 Before the projects it checks the installed Flutter SDK (machine-wide, once per run): its
@@ -30,6 +32,10 @@ the ref it pins, the newest tag of that repo and, when the package is checked ou
 app, commits not tagged yet. Their pubspec constraints hold the app's transitive packages: a
 blocked item whose solver chain names one is marked to fix in that package (bump, tag, raise
 `ref` in every app). Run the packages first, then the apps.
+The Android toolchain (AGP and Kotlin plugin in android/settings.gradle(.kts), the Gradle wrapper)
+is reported against its latest stable release. --agp edits the AGP version; when that AGP asks
+for a newer Gradle ("Minimum supported Gradle version is X") the wrapper moves to X and the build
+runs again. Kotlin and a Gradle beyond that minimum stay a report line.
 Never touches pubspec.yaml or package.json without --majors; never commits.
 Exit code 1 when --verify fails.
 """
@@ -178,6 +184,87 @@ def check_pub(project: Path, args: argparse.Namespace) -> Root:
             root.verify.append(("android build", apk.returncode == 0))
             if apk.returncode != 0:
                 root.flags.append("android: " + " | ".join(l.strip() for l in (apk.stdout + apk.stderr).splitlines() if re.search(r"What went wrong|Could not resolve|requires|error:", l))[:600])
+    return root
+
+
+# ---------------------------------------------------------------- android toolchain
+AGP_LINE = re.compile(r"""(id\s*\(?\s*["']com\.android\.(?:application|library)["']\s*\)?\s+version\s+["'])([^"']+)(["'])""")
+KOTLIN_LINE = re.compile(r"""id\s*\(?\s*["']org\.jetbrains\.kotlin\.android["']\s*\)?\s+version\s+["']([^"']+)["']""")
+GRADLE_URL = re.compile(r"(distributionUrl=.*/gradle-)([0-9][^-/]*)(-(?:all|bin)\.zip)")
+MIN_GRADLE = re.compile(r"Minimum supported Gradle version is (\d+(?:\.\d+)*)")
+STABLE = re.compile(r"^\d+(\.\d+)+$")
+
+
+def maven_latest(metadata_url: str) -> str:
+    """Newest release version (no alpha/beta/rc) in a maven-metadata.xml; '' when offline."""
+    try:
+        with urllib.request.urlopen(metadata_url, timeout=30) as r:
+            versions = re.findall(r"<version>([^<]+)</version>", r.read().decode())
+    except OSError:
+        return ""
+    stable = [v for v in versions if STABLE.match(v)]
+    return max(stable, key=vtuple) if stable else ""
+
+
+def gradle_latest() -> str:
+    try:
+        with urllib.request.urlopen("https://services.gradle.org/versions/current", timeout=30) as r:
+            return json.load(r).get("version", "")
+    except (OSError, json.JSONDecodeError):
+        return ""
+
+
+def check_android(project: Path, args: argparse.Namespace) -> Root | None:
+    android = project / "android"
+    settings = next((android / n for n in ("settings.gradle.kts", "settings.gradle") if (android / n).is_file()), None)
+    wrapper = android / "gradle" / "wrapper" / "gradle-wrapper.properties"
+    if not settings:
+        return None
+    root = Root("android", "android/")
+    text = settings.read_text()
+    agp = AGP_LINE.search(text)
+    kotlin = KOTLIN_LINE.search(text)
+    gradle = GRADLE_URL.search(wrapper.read_text()) if wrapper.is_file() else None
+    latest = {
+        "AGP": maven_latest("https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml"),
+        "Kotlin": maven_latest("https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml"),
+        "Gradle": gradle_latest(),
+    }
+    current = {"AGP": agp.group(2) if agp else "", "Kotlin": kotlin.group(1) if kotlin else "",
+               "Gradle": gradle.group(2) if gradle else ""}
+    for name, cur in current.items():
+        if not cur:
+            root.flags.append(f"{name} version not found in {settings.name if name != 'Gradle' else wrapper.name}")
+        elif latest[name] and vtuple(latest[name]) > vtuple(cur):
+            root.major.append(Item(name, cur, latest[name]))
+
+    target = latest["AGP"]
+    if args.apply and args.agp and agp and target and vtuple(target) > vtuple(agp.group(2)):
+        if target.split(".")[0] != agp.group(2).split(".")[0] and not args.majors:
+            root.flags.append(f"AGP {target} is a new major: needs --majors (read the AGP release notes first)")
+        else:
+            old = agp.group(2)
+            settings.write_text(AGP_LINE.sub(lambda m: m.group(1) + target + m.group(3), text))
+            root.major = [i for i in root.major if i.name != "AGP"]
+            root.updated.append(Item("AGP", old, target))
+            for mode in ("debug", "release"):  # release runs R8, where an AGP update usually breaks
+                res = run(["flutter", "build", "apk", f"--{mode}"], project, timeout=3600)
+                need = MIN_GRADLE.search(res.stdout + res.stderr)
+                if res.returncode != 0 and need and gradle:
+                    # shortcut: edits distributionUrl only; `./gradlew wrapper` would also refresh the wrapper jar.
+                    wrapper.write_text(GRADLE_URL.sub(lambda m: m.group(1) + need.group(1) + m.group(3), wrapper.read_text()))
+                    root.updated.append(Item("Gradle", gradle.group(2), need.group(1)))
+                    root.major = [i for i in root.major if i.name != "Gradle" or vtuple(i.target) > vtuple(need.group(1))]
+                    gradle = GRADLE_URL.search(wrapper.read_text())
+                    res = run(["flutter", "build", "apk", f"--{mode}"], project, timeout=3600)
+                root.verify.append((f"apk {mode}", res.returncode == 0))
+                out = res.stdout + res.stderr
+                if res.returncode != 0:
+                    root.flags.append(f"{mode} build: " + " | ".join(l.strip() for l in out.splitlines() if re.search(r"What went wrong|Could not|requires|R8|Missing class|error:", l))[:600])
+                    break
+                warn = [l.strip() for l in out.splitlines() if re.search(r"Android Gradle Plugin|AGP", l) and re.search(r"warn|support|newer|deprecat", l, re.I)]
+                if warn:
+                    root.flags.append("flutter on AGP: " + " | ".join(dict.fromkeys(warn))[:400])
     return root
 
 
@@ -477,8 +564,9 @@ def report(project: Path, roots: list[Root], dirty: list[str], fit: str = "", de
         if r.in_range:
             out.append(f"    in range: {fmt(r.in_range)}  (--apply)")
         if r.major:
-            note = "constraint edit; --majors" if r.tool == "pub" else "range edit in package.json"
-            out.append(f"    major:    {fmt(r.major)}  ({note}; check native build)")
+            note = {"pub": "constraint edit; --majors", "npm": "range edit in package.json",
+                    "android": "AGP: --apply --agp; Kotlin/Gradle: edit by hand"}[r.tool]
+            out.append(f"    {'newer' if r.tool == 'android' else 'major'}:    {fmt(r.major)}  ({note}; check native build)")
         direct = [i for i in r.blocked if i.kind != "transitive"]
         trans = [i for i in r.blocked if i.kind == "transitive"]
         for label, group in (("blocked", direct), ("blocked (transitive)", trans)):
@@ -513,12 +601,15 @@ def main() -> int:
     ap.add_argument("--majors", action="store_true", help="with --apply: also `pub upgrade --major-versions`")
     ap.add_argument("--verify", action="store_true", help="analyze/test (pub), lint/build/test (npm)")
     ap.add_argument("--native", action="store_true", help="flutter: iOS SPM resolve (--config-only) + Android debug build")
+    ap.add_argument("--agp", action="store_true", help="with --apply: latest stable AGP + Android debug/release build")
     ap.add_argument("--no-explain", dest="explain", action="store_false", help="skip the dry-run explanations")
     ap.add_argument("--no-npm", dest="npm", action="store_false")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
     if args.majors and not args.apply:
         ap.error("--majors needs --apply")
+    if args.agp and not args.apply:
+        ap.error("--agp needs --apply")
 
     failed, results = False, {}
     todo = [p for p in projects(args) if (p / "pubspec.yaml").is_file()]
@@ -534,6 +625,8 @@ def main() -> int:
         try:
             dirty = lock_dirty(project)
             roots.append(check_pub(project, args))
+            if is_flutter(project) and (android := check_android(project, args)):
+                roots.append(android)
             if args.npm:
                 for d in npm_roots(project):
                     roots.append(check_npm(project, d, args))

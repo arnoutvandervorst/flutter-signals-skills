@@ -1,6 +1,6 @@
 ---
 name: update-deps
-description: Manual runbook to check, apply and explain pub + npm package updates in one Flutter project or all of them (`/flutter-signals:update-deps [project…|all]`) — takes the in-range updates, verifies, and reports every blocked or major update with the reason and what unblocks it.
+description: Manual runbook to check, apply and explain pub + npm package updates and the Android Gradle Plugin in one Flutter project or all of them (`/flutter-signals:update-deps [project…|all]`) — takes the in-range updates, verifies, and reports every blocked or major update with the reason and what unblocks it.
 disable-model-invocation: true
 ---
 
@@ -17,6 +17,7 @@ python3 "$S" [PROJECT …]                        # report only (default: the cu
 python3 "$S" --all <projects-dir>               # every project with a pubspec.yaml
 python3 "$S" --apply --verify [PROJECT …]       # in-range updates + analyze/test/lint/build
 python3 "$S" --apply --majors --native PROJECT  # try majors + iOS SPM + Android build
+python3 "$S" --apply --agp PROJECT              # latest stable AGP + Android debug/release build
 ```
 
 ## Steps
@@ -65,6 +66,19 @@ python3 "$S" --apply --majors --native PROJECT  # try majors + iOS SPM + Android
    iOS is **SPM only**: never add a Podfile, never run `pod install`, never suggest CocoaPods
    as a workaround. A project the script flags with `ios/Podfile` gets migrated, not patched.
    An Android failure that passes on the script's retry was stale Gradle state, not the update.
+4b. **Android toolchain.** Every Flutter project gets an `[android]` line: AGP and the Kotlin
+   plugin (`android/settings.gradle(.kts)`) and the Gradle wrapper against their latest stable
+   release (alpha/beta/rc never count). Take a newer AGP minor or patch with `--apply --agp`:
+   it edits the AGP version, then builds a debug and a **release** APK (the release build runs
+   R8, where an AGP update usually breaks: missing keep rules, `Missing class`). When that AGP
+   asks for a newer Gradle ("Minimum supported Gradle version is X"), the script moves the
+   wrapper to X and builds again; afterwards run `./gradlew wrapper --gradle-version X` in
+   `android/` so the wrapper jar matches. A new AGP major needs `--majors` and the user's yes
+   after reading the release notes (https://developer.android.com/build/releases/gradle-plugin).
+   Flutter warns when an AGP is newer than it has tested: report that line, it is not a failure.
+   Then run the project's Android gate where it has one (an integration run on an emulator,
+   e.g. `make integration-android`): a build that compiles can still crash at start-up.
+   Kotlin and a Gradle beyond the minimum stay report lines; raise them by hand only when asked.
 5. **Explain every blocked item.** The script prints the solver's chain. Turn it into who
    holds the package and what unblocks it:
    - **Pub chain** ("X depends on Y ^4"): X is the holder. Check whether X already has a
@@ -118,6 +132,8 @@ python3 "$S" --apply --majors --native PROJECT  # try majors + iOS SPM + Android
 - [ ] Global `firebase-tools` on the latest release (`npm install -g --allow-scripts=protobufjs,re2`), version reported.
 - [ ] Own packages updated, tagged and pushed before the apps; every app's `ref` on the newest tag
       (or the gap reported); items held by an own package fixed there.
+- [ ] Android toolchain reported per app; AGP on the latest stable minor (`--agp`), debug + release
+      build and the Android gate green, or the failure reported with its build output.
 - [ ] Every blocked item: holder, reason and upstream link. Native majors tried only with
       the user's agreement.
 - [ ] Nothing committed or reverted without the user.

@@ -5,6 +5,14 @@ Notable changes per release, newest first. Format follows
 [Semantic Versioning](https://semver.org/) (`.claude-plugin/plugin.json`). Each version has a
 GitHub release with the same notes.
 
+## [2.3.0] - 2026-12-03
+
+### Added
+- `update-deps`: the Android toolchain per app. `deps_update.py` reports AGP, the Kotlin plugin and
+  the Gradle wrapper against their latest stable release; `--apply --agp` raises AGP (a new major
+  only with `--majors`), moves the Gradle wrapper to the minimum that AGP asks for, and verifies
+  with an Android debug and release build (R8). The runbook adds the project's Android gate.
+
 ## [2.2.2] - 2026-12-01
 
 ### Security
