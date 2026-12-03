@@ -5,6 +5,12 @@ Notable changes per release, newest first. Format follows
 [Semantic Versioning](https://semver.org/) (`.claude-plugin/plugin.json`). Each version has a
 GitHub release with the same notes.
 
+## [2.3.1] - 2026-12-03
+
+### Fixed
+- `update-deps`: `deps_update.py` stops the Gradle daemon (`gradlew --stop`) after its Android builds
+  (`--agp`, `--native`), so no idle Gradle and Kotlin daemons stay behind.
+
 ## [2.3.0] - 2026-12-03
 
 ### Added

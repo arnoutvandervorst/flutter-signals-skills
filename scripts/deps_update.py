@@ -108,6 +108,13 @@ def pub_explain(project: Path, pub: list[str], pkg: dict) -> list[str]:
     return chain or [l for l in lines if l and not l.startswith(("Resolving", "Downloading"))][-3:]
 
 
+def stop_gradle(project: Path) -> None:
+    """The builds leave a Gradle daemon (and its Kotlin compile daemon) running: stop them."""
+    gradlew = project / "android" / "gradlew"
+    if gradlew.is_file():
+        run([str(gradlew), "--stop"], project / "android", timeout=120)
+
+
 def check_pub(project: Path, args: argparse.Namespace) -> Root:
     pub = ["flutter"] if is_flutter(project) else ["dart"]
     root = Root("pub", ".")
@@ -182,6 +189,7 @@ def check_pub(project: Path, args: argparse.Namespace) -> Root:
                 if apk.returncode == 0:
                     root.flags.append("android: first debug build failed on stale Gradle state, passed on retry")
             root.verify.append(("android build", apk.returncode == 0))
+            stop_gradle(project)
             if apk.returncode != 0:
                 root.flags.append("android: " + " | ".join(l.strip() for l in (apk.stdout + apk.stderr).splitlines() if re.search(r"What went wrong|Could not resolve|requires|error:", l))[:600])
     return root
@@ -265,6 +273,7 @@ def check_android(project: Path, args: argparse.Namespace) -> Root | None:
                 warn = [l.strip() for l in out.splitlines() if re.search(r"Android Gradle Plugin|AGP", l) and re.search(r"warn|support|newer|deprecat", l, re.I)]
                 if warn:
                     root.flags.append("flutter on AGP: " + " | ".join(dict.fromkeys(warn))[:400])
+            stop_gradle(project)
     return root
 
 
